@@ -1,15 +1,17 @@
+import os
+import secrets
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from starlette.responses import HTMLResponse, RedirectResponse
 from uvicorn import run as app_run
 
 from typing import Optional
 
-from us_visa.constants import APP_HOST, APP_PORT
+from us_visa.constants import APP_HOST, APP_PORT, TRAIN_API_TOKEN_ENV_KEY
+from us_visa.logger import logging
 from us_visa.pipline.prediction_pipeline import USvisaData, USvisaClassifier
 from us_visa.pipline.training_pipeline import TrainPipeline
 
@@ -24,7 +26,8 @@ origins = ["*"]
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
-    allow_credentials=True,
+    # A wildcard origin must not be combined with credentials (cookies/auth headers).
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -64,8 +67,24 @@ async def index(request: Request):
             "usvisa.html",{"request": request, "context": "Rendering"})
 
 
+def _is_authorized_to_train(request: Request) -> bool:
+    """
+    Training pulls data from MongoDB and can push a new model to the production S3 bucket,
+    so it must not be publicly callable. The caller must present TRAIN_API_TOKEN either in the
+    "X-Train-Token" header or as a "token" query parameter.
+    """
+    expected_token = os.getenv(TRAIN_API_TOKEN_ENV_KEY)
+    if not expected_token:
+        return False
+    provided_token = request.headers.get("X-Train-Token") or request.query_params.get("token") or ""
+    return secrets.compare_digest(provided_token.encode(), expected_token.encode())
+
+
 @app.get("/train")
-async def trainRouteClient():
+async def trainRouteClient(request: Request):
+    if not _is_authorized_to_train(request):
+        return Response("Forbidden: a valid training token is required.", status_code=403)
+
     try:
         train_pipeline = TrainPipeline()
 
@@ -74,7 +93,8 @@ async def trainRouteClient():
         return Response("Training successful !!")
 
     except Exception as e:
-        return Response(f"Error Occurred! {e}")
+        logging.exception(f"Training failed: {e}")
+        return Response("Training failed. Check the server logs for details.", status_code=500)
 
 
 @app.post("/")
@@ -114,7 +134,8 @@ async def predictRouteClient(request: Request):
         )
         
     except Exception as e:
-        return {"status": False, "error": f"{e}"}
+        logging.exception(f"Prediction failed: {e}")
+        return {"status": False, "error": "Prediction failed. Check the server logs for details."}
 
 
 if __name__ == "__main__":

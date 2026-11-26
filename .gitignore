@@ -163,3 +163,10 @@ cython_debug/
 
 
 artifact/*
+
+# Secrets / local env files (keep the example template tracked)
+.env.*
+!.env.example
+
+# Runtime logs
+logs/

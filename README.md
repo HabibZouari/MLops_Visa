@@ -41,10 +41,26 @@ pip install -r requirements.txt
 
 
 
-## Export the environment variable
+## Configure secrets (.env)
 
-export MONGODB_URL="mongodb+srv://<username>:<password>...."
+Credentials are **never** hardcoded in the code or notebooks. They are read from environment
+variables, which are loaded automatically from a local `.env` file (ignored by git and docker).
 
-export AWS_ACCESS_KEY_ID=<AWS_ACCESS_KEY_ID>
+```bash
+cp .env.example .env
+# then edit .env and fill in MONGODB_URL, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, TRAIN_API_TOKEN
+```
 
-export AWS_SECRET_ACCESS_KEY=<AWS_SECRET_ACCESS_KEY>
+| Variable | Purpose |
+|---|---|
+| `MONGODB_URL` | MongoDB Atlas connection string |
+| `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | Access to the S3 model registry |
+| `AWS_DEFAULT_REGION` | AWS region (default `us-east-1`) |
+| `TRAIN_API_TOKEN` | Required to call `/train` (send it as the `X-Train-Token` header or `?token=`) |
+
+Real environment variables (Docker, CI) take precedence over `.env`.
+
+## CI/CD secrets
+
+Add these as GitHub repository secrets: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`,
+`AWS_DEFAULT_REGION`, `ECR_REPO`, `MONGODB_URL`, `TRAIN_API_TOKEN`.

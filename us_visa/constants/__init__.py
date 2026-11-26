@@ -1,6 +1,12 @@
 import os
 from datetime import date #constants are the variables that may change frequently
 
+from dotenv import find_dotenv, load_dotenv
+
+# Load secrets (MONGODB_URL, AWS_*, TRAIN_API_TOKEN) from a local .env file if present.
+# Variables already set in the real environment (Docker, CI) take precedence.
+load_dotenv(find_dotenv(usecwd=True))
+
 DATABASE_NAME = "US_VISA"
 
 COLLECTION_NAME = "visa_data"
@@ -25,7 +31,7 @@ SCHEMA_FILE_PATH = os.path.join("config", "schema.yaml")
 
 AWS_ACCESS_KEY_ID_ENV_KEY = "AWS_ACCESS_KEY_ID"
 AWS_SECRET_ACCESS_KEY_ENV_KEY = "AWS_SECRET_ACCESS_KEY"
-REGION_NAME = "us-east-1"
+REGION_NAME = os.getenv("AWS_DEFAULT_REGION", "us-east-1")
 
 
 """
@@ -77,7 +83,7 @@ MODEL_TRAINER_MODEL_CONFIG_FILE_PATH: str = os.path.join("config", "model.yaml")
 MODEL EVALUATION related constant 
 """
 MODEL_EVALUATION_CHANGED_THRESHOLD_SCORE: float = 0.02
-MODEL_BUCKET_NAME = "usvisa-mlops-model"
+MODEL_BUCKET_NAME = os.getenv("MODEL_BUCKET_NAME", "usvisa-mlops-model")
 MODEL_PUSHER_S3_KEY = "model-registry"
 
 
@@ -86,3 +92,5 @@ MODEL_PUSHER_S3_KEY = "model-registry"
 
 APP_HOST = "0.0.0.0"
 APP_PORT = 8080
+
+TRAIN_API_TOKEN_ENV_KEY = "TRAIN_API_TOKEN"

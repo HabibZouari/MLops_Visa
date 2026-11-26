@@ -171,13 +171,11 @@ class DataTransformation:
 
                 logging.info("Applied SMOTEENN on training dataset")
 
-                logging.info("Applying SMOTEENN on testing dataset")
-
-                input_feature_test_final, target_feature_test_final = smt.fit_resample(
+                # The test set is intentionally NOT resampled: it must keep the real class
+                # distribution, otherwise evaluation metrics are inflated (data leakage).
+                input_feature_test_final, target_feature_test_final = (
                     input_feature_test_arr, target_feature_test_df
                 )
-
-                logging.info("Applied SMOTEENN on testing dataset")
 
                 logging.info("Created train array and test array")
 

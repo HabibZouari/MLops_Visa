@@ -14,7 +14,7 @@ from_root
 evidently==0.2.8
 dill
 PyYAML
-neuro_mf #automate 
+neuro_mf #automate
 boto3 #connect with aws service
 mypy-boto3-s3
 botocore
@@ -22,4 +22,6 @@ fastapi
 uvicorn
 jinja2
 python-multipart
+certifi
+python-dotenv
 -e .

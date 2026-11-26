@@ -1,0 +1,18 @@
+# Never bake secrets into the image - pass them at runtime with -e / --env-file
+.env
+.env.*
+
+# VCS, local artifacts and dev-only files
+.git
+.github
+artifact
+logs
+notebook
+flowcharts
+__pycache__
+*.pyc
+*.egg-info
+.venv
+venv
+.ipynb_checkpoints
+*.bundle
